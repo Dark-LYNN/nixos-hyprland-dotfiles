@@ -12,7 +12,7 @@ NixOS (non-flake) · Wayland · Hyprland · Zsh
 
 ## Overview
 
-- **OS:** NixOS (non-flake, `stateVersion 24.11`) — dual-booted with Ubuntu, sharing a common partition for most dotfiles
+- **OS:** NixOS (non-flake, `stateVersion 24.11`) — flakes are used for user-level/dev setups
 - **Compositor:** [Hyprland](https://hyprland.org) (Wayland, NVIDIA)
 - **Shell:** Zsh + [Oh My Zsh](https://github.com/ohmyzsh/ohmyzsh) (`agnoster`)
 - **Terminal:** Kitty
@@ -112,7 +112,7 @@ Copy the contents of `home/lynnux/` into your `$HOME`:
 cp -r home/lynnux/. ~/
 ```
 
-On my machines `~/.zshrc`, `~/.bashrc`, `~/.gitconfig` etc. are symlinks to a shared partition (`/mnt/shared/Home/`) so both OSes in the dual-boot see the same dotfiles — adjust to taste.
+On my machines `~/.zshrc`, `~/.bashrc`, `~/.gitconfig` etc. are symlinks into a shared data partition (`/mnt/shared/Home/`). Back when this was a dual-boot the setup was three partitions — NixOS | shared | Ubuntu — and *both* OSes symlinked into the shared partition, so neither one ever wrote to the other's filesystem (no corruption). Ubuntu is long gone and the shared partition eventually swallowed the old Ubuntu partition, so today `/mnt/shared` and `/` are just two partitions on the same SSD — but the shared-partition layout stuck around.
 
 ## Notes
 
