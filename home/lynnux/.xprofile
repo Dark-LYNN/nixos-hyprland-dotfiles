@@ -1,0 +1,4 @@
+# Load zsh config for graphical sessions
+if [ -f "$HOME/.zshrc" ]; then
+    source "$HOME/.zshrc"
+fi

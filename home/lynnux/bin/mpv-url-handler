@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Accepts URLs like: mpv://play?<percent-encoded-or-base64-encoded-url>
+# Examples:
+#  mpv://play?https%3A%2F%2Fexample.com%2Fvideo.mp4
+#  mpv://play?aHR0cHM6Ly9leGFtcGxlLmNvbS92aWRlby5tcDQ=   (base64)
+set -euo pipefail
+
+raw="$1"   # e.g. "mpv://play?…"
+# Strip scheme prefix (mpv://)
+payload="${raw#mpv://}"
+
+# Expect format play?<data>
+if [[ "$payload" != play\?* ]]; then
+  echo "Unsupported mpv URL format" >&2
+  exit 1
+fi
+data="${payload#play?}"
+
+# Try percent-decoding first
+pct_decode() {
+  local s="$1"
+  printf '%b' "${s//%/\\x}"
+}
+
+decoded=""
+# attempt percent-decoding; if result looks like valid URL (has ://) use it
+if decoded="$(pct_decode "$data")" && [[ "$decoded" == *"://"* ]]; then
+  url="$decoded"
+else
+  # fallback: try base64 decode
+  if decoded="$(echo -n "$data" | base64 --decode 2>/dev/null)"; then
+    url="$decoded"
+  else
+    echo "Failed to decode URL payload" >&2
+    exit 1
+  fi
+fi
+
+# Launch mpv (use absolute path)
+exec /etc/profiles/per-user/lynnux/bin/mpv "$url"

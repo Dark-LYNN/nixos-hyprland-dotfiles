@@ -1,0 +1,12 @@
+[Unit]
+Description=Qui Web UI
+After=graphical-session.target
+Wants=graphical-session.target
+
+[Service]
+ExecStart=/etc/profiles/per-user/lynnux/bin/qui serve
+Restart=always
+WorkingDirectory=/home/lynnux
+
+[Install]
+WantedBy=default.target
