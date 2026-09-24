@@ -4,8 +4,6 @@
   ## ─────────────────────────────────────────────────────────────
   ## User Settings
   ## ─────────────────────────────────────────────────────────────
-
-
   environment.sessionVariables = {
     XDG_DATA_DIRS = [
       "${pkgs.gsettings-desktop-schemas}/share/gsettings-schemas/${pkgs.gsettings-desktop-schemas.name}"
@@ -27,7 +25,7 @@
       zoxide                 ## Directory jumper
       fzf                    ## Fuzzy finder CLI
       dotnet-sdk             ## .NET SDK for development
-      nodejs_23              ## NodeJS runtime
+      nodejs_24              ## NodeJS runtime
       pnpm_10                ## NodeJS package manager
       filebrowser            ## Web-based file manager
       ffmpegthumbnailer      ## Generate video thumbnails
@@ -44,7 +42,6 @@
       zenity                 ## GUI dialogs
       tinyxxd                ## Binary to hex CLI
       adwaita-icon-theme     ## Icon theme
-      waydroid               ## Android container on Linux
       obs-studio             ## Video Recording
       vesktop                ## Discord client
       vscodium               ## VSCode (FOSS build)
@@ -55,14 +52,13 @@
       wine64                 ## Run Windows apps 64-bit
       wine                   ## Run Windows apps
       cabextract             ## Extract CAB archives
-      imv                    ## Image viewer CLI
+      loupe                  ## Image viewer
       papirus-icon-theme     ## Icon theme
       appimage-run           ## Run .appimage apps
       obs-cmd                ## OBS CLI
       grimblast              ## Screenshot utility
       nautilus               ## File manager GUI
-      neofetch               ## System info CLI
-      nerdfonts              ## Powerline fonts
+      fastfetch              ## System info CLI
       docker                 ## Container runtime
       docker-compose         ## Compose orchestration
       ffmpeg                 ## Video/audio encoding
@@ -100,55 +96,42 @@
       webdav                 ## Host WebDAV server
       rclone                 ## CLI to connect cloud storage
       desktop-file-utils     ## .desktop files utils
+      godot                  ## Godot Game Engine
+      umu-launcher           ## Automated Wine launcher
 
+      ## Baklava (24.11)
+      baklava.nerdfonts      ## Powerline fonts
 
       ## Popcorn (25.11)
       popcorn.chatbox        ## AI Client Application
-      popcorn.ollama-vulkan  ## LLM's locally, using Vulkan.
       popcorn.uv             ## Python package installer and resolver
       popcorn.bottles        ## wineprefix manager
       popcorn.ruffle         ## Adobe Flash Player emulator
+      popcorn.assetripper    ## Unity AssetRipper
 
       ## icecream (26.05)
-      icecream.godot         ## Godot Game Engine
+      icecream.tor-browser
       icecream.wl-clicker    ## Wayland autoclicker
       
       ## Unstable apps
-      unstable.qui           ## interface for qBittorrent
-      unstable.dbeaver-bin   ## Database manager GUI
-      unstable.ytmdesktop    ## YouTube Music Desktop App
-      unstable.antigravity   ## AI VSCode based IDE
-      unstable.yazi          ## CLI file manager
-      unstable.unityhub      ## Unity Game Engine
-      unstable.assetripper   ## Unity AssetRipper
-      unstable.opencode      ## OpenSource Ai 
-
-      # Skeuos GTK Theme ─────────────────────────────────────────────
-      (pkgs.stdenv.mkDerivation rec {
-        pname = "skeuos-gtk";
-        version = "latest";
-        src = pkgs.fetchFromGitHub {
-          owner = "daniruiz";
-          repo = "skeuos-gtk";
-          rev = "20220629";
-          sha256 = "0v6gxabqzyc7jizfxlvvvf1n7in20vmhnnv5s4ghgqrsygmmxxbi";
-        };
-        installPhase = ''
-          mkdir -p $out/share/themes
-          cp -r themes/Skeuos-Blue-Dark $out/share/themes/
-        '';
-      })
+      unstable.qui               ## interface for qBittorrent
+      unstable.dbeaver-bin       ## Database manager GUI
+      unstable.ytmdesktop        ## YouTube Music Desktop App
+      unstable.antigravity-ide   ## AI VSCode based IDE
+      unstable.yazi              ## CLI file manager
+      unstable.opencode          ## OpenSource Ai 
+      unstable.ollama-vulkan     ## Local AI
     ];
   };
 
-  services.gvfs.enable = true;  # Enable Virtual Filesystems
+  services.gvfs.enable = true;  ## Enable Virtual Filesystems
 
-  programs.yazi.enable = true;  # Enable yazi
+  programs.yazi.enable = true;  ## Enable yazi
   programs.thunar = {
-    enable = true;
-    plugins = with pkgs.xfce; [
-      thunar-archive-plugin
-      thunar-volman
+    enable = true;              ## Enable Thunar
+    plugins = with pkgs; [
+      thunar-archive-plugin     ## providing file context menus for archives in Thunar
+      thunar-volman             ## automatic management drives and media in Thunar
     ];
   };
 

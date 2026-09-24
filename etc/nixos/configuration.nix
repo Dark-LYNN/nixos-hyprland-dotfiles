@@ -63,24 +63,49 @@
   };
   virtualisation.waydroid.enable = true;
 
+  fonts = {
+    fontconfig = {
+      enable = true;                                ## Enable system font discovery and configuration (fontconfig)
+      defaultFonts = {
+        sansSerif = [ "DejaVu Sans" "Noto Sans" ];  ## Fallback order for sans-serif fonts
+        monospace = [ "DejaVu Sans Mono" ];         ## Fallback font for terminal and code editors
+      };
+    };
+    fontDir.enable = true;                          ## Symlink system fonts into /run/current-system/sw/share/X11/fonts
+    packages = with pkgs; [
+      adwaita-fonts                                 ## GNOME standard interface fonts
+      noto-fonts                                    ## Google's universal font collection
+      dejavu_fonts                                  ## Clean, highly legible sans/mono font family
+      cantarell-fonts                               ## Default GNOME humanistic sans-serif font
+    ];
+  };
+
   nixpkgs.overlays = [
     (final: prev: {
       ## nixos-unstable (https://nixos.org/channels/nixos-unstable)
       unstable = import <nixos-unstable> {
-        system = prev.system;
-        config = prev.config;
+        system = prev.stdenv.hostPlatform.system;
+        config = { allowUnfree = true; cudaSupport = false; };
+      };
+      ## nixos-24.11 (https://nixos.org/channels/nixos-24.11)
+      baklava = import <nixos-24.11> {
+        system = prev.stdenv.hostPlatform.system;
+        config = { allowUnfree = true; };
       };
       ## nixos-25.11 (https://nixos.org/channels/nixos-25.11)
       popcorn = import <nixos-25.11> {
-        system = prev.system;
-        config = prev.config;
+        system = prev.stdenv.hostPlatform.system;
+        config = { allowUnfree = true; };
       };
       ## nixos-26.05 (https://nixos.org/channels/nixos-26.05)
       icecream = import <nixos-26.05> {
-        system = prev.system;
-        config = prev.config;
+        system = prev.stdenv.hostPlatform.system;
+        config = { allowUnfree = true; };
       };
 
+      ckb-next = prev.ckb-next.overrideAttrs (old: {
+        cmakeFlags = (old.cmakeFlags or []) ++ [ "-DUSE_DBUS_MENU=0" ];
+      });
     })
   ];
 

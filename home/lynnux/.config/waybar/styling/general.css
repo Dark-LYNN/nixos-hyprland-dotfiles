@@ -5,8 +5,7 @@ label#disk,
 label#temperature,
 label#memory
 label#network {
-  background-color: @background;
-  opacity: 0.8;
+  background-color: transparent;
 }
 
 #memory,
@@ -28,8 +27,7 @@ label#network {
 #window {
   margin: 0 0px;
   border-radius: 0px;
-  background-color: @background;
-  opacity: 0.8;
+  background-color: transparent;
 }
 
 #cpu {

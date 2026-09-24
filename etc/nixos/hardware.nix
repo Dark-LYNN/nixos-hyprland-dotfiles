@@ -16,11 +16,12 @@
   ## ─────────────────────────────────────────────────────────────
   virtualisation = {
     waydroid = {
-      enable = true;
+      enable = true;                      ## Enable Waydroid Android container
+      package = pkgs.waydroid-nftables;   ## Use nftables backend for network routing
     };
     docker = {
-      enableNvidia = true;
-      enable = true;
+      enable = true;                      ## Enable Docker container service
+      package = pkgs.docker_29;           ## Pin to Docker engine version 29
     };
   };
 
@@ -62,12 +63,13 @@
   };
 
   systemd.user.services.obex = {
-    wantedBy = [ "default.target" ];
-    after = [ "bluetooth.target" ];
+    wantedBy = [ "default.target" ];    ## Start service automatically on user login
+    after = [ "bluetooth.target" ];     ## Delay start until Bluetooth service is active
     serviceConfig = {
       ExecStart = [
-        ""
+        ""                              ## Clear original binary command override
         "${pkgs.bluez}/libexec/bluetooth/obexd --root /home/lynnux/Downloads"
+                                        ## Start OBEX daemon & set Bluetooth file transfer folder
       ];
     };
   };

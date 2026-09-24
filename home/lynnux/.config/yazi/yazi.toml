@@ -35,14 +35,14 @@ prepend_previewers = [
   { mime = "{audio,video,image}/*", run = "mediainfo"},
   { mime = "application/subrip", run = "mediainfo" },
 
-  { name = "*.md", run = "glow" },
+  { url = "*.md", run = "glow" },
 ]
 
 [open]
 prepend_rules = [
   # Folder
-  { name   = "*/", use = ["edit", "open", "reveal"]},
-    # Text
+  { url = "*/", use = ["edit", "open", "reveal"] },
+  # Text
   { mime = "text/*", use = ["edit", "reveal"] },
   # Image
   { mime = "image/*", use = ["view", "open", "reveal"] },
@@ -58,82 +58,63 @@ prepend_rules = [
   # Other specific
   { mime = "application/octet-stream", use = ["rpgmaker"] },
   { mime = "application/octet-stream", use = ["rpgmaker"] },
-  { mime = "application/pdf", use = ["pdf"]},
-  { mime = "application/*", use = [ "execute" ]},
-  { name = "*.exe", use = ["execute"] },
+  { mime = "application/pdf", use = ["pdf"] },
+  { mime = "application/*", use = [ "execute" ] },
+  { url = "*.exe", use = ["execute"] },
   # Fallback
-  { name = "*", use = ["open", "reveal"] },
-
-#  { name = "*.exe", use = [ "run_exe" ] },
-#  { name = "*.sh", use = [ "run" ] },
-#  { name = "*.pdf", use = [ "pdf" ] },
-#  { name = "*/", use = [ "dir" ] },
-#  { name = "*.html", use = [ "browser" ]},
-#  { name = "*.rpgmvp", use = [ "rpgmaker" ]},
-#  { name = "*.rar", use = [ "rar" ]},
-#  { name = "*.bsg", use = [ "bsg" ]},
-#  { name = "*.nix", use = [ "code" ]},
-#  { name = "*.jar", use = [ "java" ]},
-#  { name = "*.zip", use = [ "zip" ]},
-#  { name = "*.7z", use = [ "zip" ]},
-#  { name = "*.png", use = [ "image" ]},
-#  { name = "*.jpg", use = [ "image" ]},
-#  { name = "*.jpeg", use = [ "image" ]},
-#
-#  { mime = "video/*", use = [ "play" ]},
+  { url = "*", use = ["open", "reveal"] },
 ]
 
 
 [opener]
 edit = [
-  # { run = '${EDITOR:-vi} "$@"', desc = "$EDITOR", block = true, for = "unix" },
-  { run = 'nvim "$@"', desc = "nvim", block = true, for = "unix" },
+  { run = '${EDITOR:-vi} %s', desc = "$EDITOR", block = true, for = "unix" },
 
-  { run = 'code %*', orphan = true, desc = "code", for = "windows" },
-  { run = 'code -w %*', block = true, desc = "code (block)", for = "windows" },
+  { run = '/etc/profiles/per-user/lynnux/bin/codium %s', orphan = true, desc = "code", for = "unix" },
+  { run = 'code -w %s', block = true, desc = "code (block)", for = "windows" },
 ]
 
 open = [
-  { run = 'xdg-open "$1"', desc = "Open", for = "linux" },
-  { run = 'open "$@"', desc = "Open", for = "macos" },
-  { run = 'start "" "%1"', orphan = true, desc = "Open", for = "windows" },
+  { run = 'xdg-open %s1', desc = "Open", for = "linux" },
+  { run = 'open %s', desc = "Open", for = "macos" },
+  { run = 'start "" %s1', orphan = true, desc = "Open", for = "windows" },
 ]
 
 view = [
-  { run = 'imv "$1"', desc = "view with 'imv'"}
+  { run = 'loupe %s', desc = "view with 'loupe'"}
 ]
 
 reveal = [
-  { run = 'xdg-open "$(dirname "$1")"', desc = "Reveal", for = "linux" },
-  { run = 'open -R "$1"', desc = "Reveal", for = "macos" },
-  { run = 'explorer /select,"%1"', orphan = true, desc = "Reveal", for = "windows" },
-  { run = '''exiftool "$1"; echo "Press enter to exit"; read _''', block = true, desc = "Show EXIF", for = "unix" },
+  { run = 'xdg-open %d1', desc = "Reveal", for = "linux" },
+  { run = 'open -R %s1', desc = "Reveal", for = "macos" },
+  { run = 'explorer /select,%s1', orphan = true, desc = "Reveal", for = "windows" },
+  { run = '''clear; exiftool %s1; echo "Press enter to exit"; read _''', block = true, desc = "Show EXIF", for = "unix" },
 ]
 
 extract = [
-  { run = 'ya pub extract --list "$@"', desc = "Extract here", for = "unix" },
-  { run = 'ya pub extract --list %*', desc = "Extract here", for = "windows" },
+  { run = 'ya pub extract --list %s', desc = "Extract here", for = "unix" },
+  { run = 'ya pub extract --list %s', desc = "Extract here", for = "windows" },
 ]
 
 play = [
-  { run = 'mpv --force-window "$@"', orphan = true, for = "unix" },
-  { run = 'mpv --force-window %*', orphan = true, for = "windows" },
-  { run = '''mediainfo "$1"; echo "Press enter to exit"; read _''', block = true, desc = "Show media info", for = "unix" },
+  { run = 'mpv --force-window %s', orphan = true, for = "unix" },
+  { run = 'mpv --force-window %s', orphan = true, for = "windows" },
+  { run = '''mediainfo %s1; echo "Press enter to exit"; read _''', block = true, desc = "Show media info", for = "unix" },
 ]
 
 execute = [
-  { run = '$@', desc = "Run as linux application.", orphan = true, for = "unix" },
-  { run = '/home/lynnux/.config/yazi/scripts/steam.sh "$1"', desc = "Run through proton.", block = true, for = "unix" }
+  { run = '%s', desc = "Run as linux application.", orphan = true, for = "unix" },
+  { run = '/home/lynnux/Games/Prefix/env.sh %s1', desc = "Run through proton.", block = true, for = "unix" }
 ]
 
 pdf = [
-  { run = 'zathura "$1"', desc = "View PDF" }
+  { run = 'zathura %s', desc = "View PDF" }
 ]
 
 rpgmaker = [
-  { run = 'bash /mnt/codes/Codes/@Github/@lynnux-useless-codes/Lynnux-useless-codes/Useless-Codes/Game/RPGMaker/RPGMVP_Decryption/decrypt.sh $1', desc = "Unpack RPGMaker Archive" }
+  { run = 'bash /mnt/codes/Codes/@Github/@lynnux-useless-codes/Lynnux-useless-codes/Useless-Codes/Game/RPGMaker/RPGMVP_Decryption/decrypt.sh %s1', desc = "Unpack RPGMaker Archive" }
 ]
 
 book = [
-  { run = 'YACReader "$1"', desc = "View as comic"}
+  { run = 'YACReader %s1', desc = "View as comic"}
 ]

@@ -10,25 +10,23 @@ export UNITY_DISABLE_DXVA=1
 
 mkdir -p "$COMPAT_DATA_PATH"
 
-# Create 64-bit prefix if it doesn't exist
-if [ ! -d "$COMPAT_DATA_PATH/pfx" ]; then
-    WINEARCH=win64 WINEPREFIX="$COMPAT_DATA_PATH" wineboot
+# Point directly to the actual Wine prefix subdirectory inside compatdata
+export WINEPREFIX="$COMPAT_DATA_PATH/pfx"
+
+# Create 64-bit prefix properly under /pfx if it doesn't exist
+if [ ! -d "$WINEPREFIX" ]; then
+    WINEARCH=win64 WINEPREFIX="$WINEPREFIX" wineboot -u
 fi
 
 cd "$PROTON_DIR" || exit 1
 
-# Install Media Foundation
-protontricks -c "winetricks mf"
-protontricks -c "winetricks mfplat"
-protontricks -c "winetricks wmv9codecs"
-protontricks -c "winetricks quartz"
-protontricks -c "winetricks allcodecs"
-protontricks -c "winetricks mfreadwrite"
+# Install Visual C++ 2015-2022 and Media Foundation codecs into target prefix
+# Passing WINEPREFIX directly ensures winetricks hits the exact folder
+winetricks -q vcrun2022 mf mfplat wmv9codecs quartz allcodecs mfreadwrite
 
 # Convert Unity MP4 videos to VP8/WebM
 find "$GAME_DIR" -type f -name "*.mp4" | while read -r VIDEO; do
     WEBM="${VIDEO%.mp4}.webm"
-    # Skip if already converted
     if [ ! -f "$WEBM" ]; then
         echo "Converting $VIDEO -> $WEBM"
         ffmpeg -y -i "$VIDEO" -c:v libvpx -crf 10 -b:v 1M -c:a libvorbis "$WEBM"
@@ -36,4 +34,4 @@ find "$GAME_DIR" -type f -name "*.mp4" | while read -r VIDEO; do
 done
 
 # Launch the game EXE with Proton
-steam-run '/mnt/shared/Steam/steamapps/common/Proton - Experimental/proton' run "$GAME_EXE_PATH"
+steam-run "$PROTON_DIR/proton" run "$GAME_EXE_PATH"

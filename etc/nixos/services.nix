@@ -5,17 +5,17 @@
   ## XDG Settings
   ## ─────────────────────────────────────────────────────────────
   xdg.portal = {
-    enable = true;
+    enable = true;                        ## Enalbe XDG-Portal
     config = {
-      common.default = "hyprland";
+      common.default = "hyprland";        ## Fallback portal backend for all desktops
       hyprland = {
-        default = "wlr";
+        default = "wlr";                  ## Use wlr backend for general Hyprland portals
       };
     };
     extraPortals = [
-      pkgs.xdg-desktop-portal-wlr
-      pkgs.xdg-desktop-portal-hyprland
-      pkgs.xdg-desktop-portal-gtk
+      pkgs.xdg-desktop-portal-wlr         ## Wayland/wlroots backend for screen sharing
+      pkgs.xdg-desktop-portal-hyprland    ## Official Hyprland portal backend
+      pkgs.xdg-desktop-portal-gtk         ## GTK backend for file pickers & sandboxed apps
     ];
     configPackages = [ pkgs.hyprland ];
   };
@@ -25,7 +25,6 @@
   ## ─────────────────────────────────────────────────────────────
   services.xserver = {
     enable = true;                            ## Enable Xserver
-    desktopManager.plasma5.enable = false;    ## Disable Plasma5 desktop environment
     videoDrivers = [ "nvidia" ];              ## Use NVIDIA proprietary drivers
     xkb = {
       layout = "us";                          ## Set the keyboard layout to US
@@ -38,7 +37,6 @@
   ## ─────────────────────────────────────────────────────────────
   ## services.waydroid.enable = true;		## Enable Waydroid
   services.davfs2.enable = true;
-  services.flatpak.enable = true;               ## Enable Flatpak
   services.displayManager.sddm.enable = true;   ## Enable displayManger SDDM
   services.udisks2.enable = true;  ## Allows the system to automatically manage and mount disks.
   services.blueman.enable = true;  ## Enable Blueman for Bluetooth management.
@@ -50,17 +48,17 @@
     enable = true;                 ## Enable greetd
     settings = {
       default_session = {
-        command = "Hyprland";      ## Launch Hyprland.
-        user = "lynnux";           ## The user to log in as.
+        command = "start-hyprland";      ## Launch Hyprland.
+        user = "lynnux";                 ## The user to log in as.
       };
     };
   };
-
+  services.flatpak.enable = true;   ## Enable Flatpak
   services.pipewire = {
-    enable = true;
-    alsa.enable = true;
-    alsa.support32Bit = true;
-    pulse.enable = true;
+    enable = true;                  ## Enable Pipewire
+    alsa.enable = true;             ## Enable ALSA audio support via PipeWire
+    alsa.support32Bit = true;       ## Enable 32-bit ALSA support
+    pulse.enable = true;            ## Enable PulseAudio interface compatibility
   };
 
   ## ─────────────────────────────────────────────────────────────
@@ -72,7 +70,20 @@
   programs.hyprland.enable = true; ## Enable Hyprland
   programs.seahorse.enable = true; ## Enable Seahorse
   programs.xwayland.enable = true; ## Enable XWayland
-  programs.dconf.enable = true;
+  programs.dconf = {
+    enable = true;                              ## Enable dconf system database
+    profiles.user.databases = [
+      {
+        settings = {
+          "org/gnome/desktop/interface" = {
+            color-scheme = "prefer-dark";       ## Set system-wide dark mode preference
+            gtk-theme = "Skeuos-Blue-Dark";     ## Apply Skeuos-Blue-Dark GTK theme
+            font-name = "Sans 10";              ## Set default interface font and size
+          };
+        };
+      }
+    ];
+  };
   programs.zsh = {
     enable = true;              ## Enable Zsh as the default shell
     ohMyZsh = {
@@ -108,12 +119,12 @@
 
     libGL         ## Vendor-Neutral Dispatch library
 
-    xorg.libX11       ## Core X11 protocol client library
-    xorg.libXext      ## library for common extensions to the X11
-    xorg.libXcursor   ## X11 Cursor management
-    xorg.libXinerama  ## Xinerama extension to X11
-    xorg.libXrandr    ## RandR extension library
-    xorg.libXi        ## X Input Extension
-    xorg.libXrender   ## Render Extension to the X11
+    libX11        ## Core X11 protocol client library
+    libXext       ## library for common extensions to the X11
+    libXcursor    ## X11 Cursor management
+    libXinerama   ## Xinerama extension to X11
+    libXrandr     ## RandR extension library
+    libXi         ## X Input Extension
+    libXrender    ## Render Extension to the X11
   ];
 }
