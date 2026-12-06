@@ -10,6 +10,8 @@
     ./security.nix
     ./services.nix
     ./users.nix
+    # real path, not ~/Apps/starmod: flake `path:` refs refuse symlinked dirs
+    (builtins.getFlake "path:/mnt/shared/Home/Apps/starmod").nixosModules.default
   ];
 
   ## Bootloader
@@ -20,6 +22,11 @@
   boot.loader.grub.enable = true;
   boot.loader.grub.device = "/dev/nvme0n1";
   boot.loader.grub.useOSProber = true;
+
+  ## Nix
+  ## Required by the ~/Apps/starmod flake import below (let users have this in
+  ## ~/.config/nix/nix.conf, but system evaluation runs as root).
+  nix.settings.experimental-features = [ "nix-command" "flakes" ];
 
   ## Networking
   networking.wireguard.enable = true;
@@ -47,6 +54,12 @@
     };
   };
 
+  ## starmod ~ split-tunnel WireGuard used only by Waydroid (see ~/Apps/starmod)
+  services.starmod.enable = true;
+  ## Stay disconnected at boot; start manually with:
+  ##   sudo systemctl start wg-quick-starmod.service
+  services.starmod.autostart = false;
+
   ## Localization
   time.timeZone = "Europe/Madrid";
   i18n.defaultLocale = "en_US.UTF-8";
@@ -61,6 +74,9 @@
     LC_TELEPHONE = "es_ES.UTF-8";
     LC_TIME = "en_DK.UTF-8";
   };
+  i18n.extraLocales = [
+    "ja_JP.UTF-8/UTF-8"
+  ];
   virtualisation.waydroid.enable = true;
 
   fonts = {
@@ -97,10 +113,14 @@
         system = prev.stdenv.hostPlatform.system;
         config = { allowUnfree = true; };
       };
-      ## nixos-26.05 (https://nixos.org/channels/nixos-26.05)
-      icecream = import <nixos-26.05> {
+      ## nixos-26.11 (https://nixos.org/channels/nixos-26.11)
+      icecream = import <nixos-26.11> {
         system = prev.stdenv.hostPlatform.system;
         config = { allowUnfree = true; };
+      };
+
+      qbittorrent = prev.qbittorrent.override {
+        qt6 = final.popcorn.qt6;
       };
 
       ckb-next = prev.ckb-next.overrideAttrs (old: {

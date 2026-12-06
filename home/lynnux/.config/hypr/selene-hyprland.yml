@@ -1,0 +1,5 @@
+base: lua53
+name: hyprland
+globals:
+  hl:
+    any: true

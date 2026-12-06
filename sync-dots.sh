@@ -13,7 +13,7 @@ htop
 hypr
 kitty
 lvim
-neofetch
+fastfetch
 nix
 nixpkgs
 nvim

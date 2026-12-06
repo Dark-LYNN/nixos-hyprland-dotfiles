@@ -21,3 +21,9 @@ else
   CMD=$(echo "$APP_CLASS" | cut -d'-' -f1 | tr '[:upper:]' '[:lower:]')
   "$CMD" &
 fi
+
+hideactive() {
+  hyprctl dispatch focuswindow address:0 2>/dev/null || true
+  hyprctl dispatch movetoworkspacesilent special:hidden,address:$(hyprctl activewindow -j | jq -r '.address') 2>/dev/null || \
+  hyprctl dispatch workspace +0 2>/dev/null; hyprctl dispatch movetoworkspacesilent special:hidden 2>/dev/null
+}

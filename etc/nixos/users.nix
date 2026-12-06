@@ -5,6 +5,7 @@
   ## User Settings
   ## ─────────────────────────────────────────────────────────────
   environment.sessionVariables = {
+    ELECTRON_OZONE_PLATFORM_HINT = "wayland";
     XDG_DATA_DIRS = [
       "${pkgs.gsettings-desktop-schemas}/share/gsettings-schemas/${pkgs.gsettings-desktop-schemas.name}"
       "${pkgs.gtk3}/share/gsettings-schemas/${pkgs.gtk3.name}"
@@ -19,19 +20,34 @@
     extraGroups = [ "networkmanager" "wheel" "storage" "plugdev" "docker" "input"]; # Add user to specified groups
     group = "lynnux";         ## Primary group of the user
     packages = with pkgs; [
-      ## nixos (https://nixos.org/channels/nixos-24.11)
+      ## nixos (https://nixos.org/channels/nixos-26.11)
+      ## clamscan wrapper: AppImages run via appimage-run (F95zone Library)
+      ## call clamscan with two problems on NixOS:
+      ##   a) their bundled LD_LIBRARY_PATH overrides the Nix store paths
+      ##      baked into the binary and kills it at loader time
+      ##      (libcom_err.so.2 missing, exit 127);
+      ##   b) the appimage-run bubblewrap sandbox hides /etc, so clamscan
+      ##      can't discover its database dir via /etc/clamav and cl_load()
+      ##      fails (exit 2). /var is bind-mounted in the sandbox, so pass
+      ##      the DB dir explicitly.
+      ## Both are shown by the app as "its virus list may be missing".
+      ## hiPrio makes this win the bin/clamscan collision with clamav below.
+      (lib.hiPrio (writeShellScriptBin "clamscan" ''
+        exec env -u LD_LIBRARY_PATH -u LD_PRELOAD \
+          ${clamav}/bin/clamscan --database=/var/lib/clamav "$@"
+      ''))
+      clamav                 ## Clam antivirus
       neovim                 ## Terminal-based code editor
       rofimoji               ## Emoji picker
       zoxide                 ## Directory jumper
       fzf                    ## Fuzzy finder CLI
       dotnet-sdk             ## .NET SDK for development
       nodejs_24              ## NodeJS runtime
-      pnpm_10                ## NodeJS package manager
+      pnpm                  ## NodeJS package manager (12.9.0 in 26.11)
       filebrowser            ## Web-based file manager
       ffmpegthumbnailer      ## Generate video thumbnails
-      simple-mtpfs           ## MTP file system mounting
+      ## simple-mtpfs & jmtpfs removed in 26.11 (unmaintained); jmtpfs pinned to popcorn below
       libmtp                 ## Media Transfer Protocol library
-      jmtpfs                 ## MTP mounting CLI
       p7zip                  ## 7zip compression CLI
       yt-dlp                 ## YouTube downloader
       sshfs                  ## Mount remote filesystems via SSH
@@ -43,9 +59,8 @@
       tinyxxd                ## Binary to hex CLI
       adwaita-icon-theme     ## Icon theme
       obs-studio             ## Video Recording
-      vesktop                ## Discord client
       vscodium               ## VSCode (FOSS build)
-      brave                  ## Chromium-based browser
+#     brave                  ## Chromium-based browser
       viu                    ## CLI image viewer
       protontricks           ## Proton wrapper for Winetricks
       winetricks             ## Wine helper
@@ -87,8 +102,8 @@
       file                   ## Program that shows the type of files
       qdirstat               ## Datastorage manager and info
       yacreader              ## comic book reader
-      python312              ## Pyton 3.12
-      python312Packages.playwright ## Pyton 3.12 Playwright package
+      python314              ## Pyton 3.12
+      python314Packages.playwright ## Pyton 3.12 Playwright package
       playwright-driver.browsers   ## Playwright package driver for browser
       yad                    ## GUI dialog tool for shell scripts
       qpdf                   ## C++ library of PDF editor/viewer
@@ -98,6 +113,14 @@
       desktop-file-utils     ## .desktop files utils
       godot                  ## Godot Game Engine
       umu-launcher           ## Automated Wine launcher
+      papirus-icon-theme     ## Icon theme
+      webp-pixbuf-loader     ## WebP support
+      poppler                ## PDF thumbnails
+      ffmpegthumbnailer      ## Video thumbnails
+      libgsf                 ## ODF / Office doc thumbnails
+      dragon-drop
+      cargo
+      stdenv
 
       ## Baklava (24.11)
       baklava.nerdfonts      ## Powerline fonts
@@ -108,19 +131,43 @@
       popcorn.bottles        ## wineprefix manager
       popcorn.ruffle         ## Adobe Flash Player emulator
       popcorn.assetripper    ## Unity AssetRipper
+      popcorn.jmtpfs         ## MTP mounting CLI (removed in 26.11, unmaintained)
+      popcorn.hexchat        ## IRC Application (removed in 26.11, unmaintained)
 
-      ## icecream (26.05)
+      ## icecream (26.11)
       icecream.tor-browser
       icecream.wl-clicker    ## Wayland autoclicker
+      ## Local file sharing app; patch the desktop entry so launchers
+      ## (wofi etc.) list it as "localsend" instead of "LocalSend".
+      ## symlinkJoin avoids a local flutter rebuild: it symlinks the
+      ## prebuilt package and only swaps in a patched .desktop file.
+      (symlinkJoin {
+        name = "localsend";
+        paths = [ icecream.localsend ];
+        postBuild = ''
+          rm $out/share/applications/LocalSend.desktop
+          cp --dereference ${icecream.localsend}/share/applications/LocalSend.desktop \
+             $out/share/applications/localsend.desktop
+          substituteInPlace $out/share/applications/localsend.desktop \
+            --replace-fail "Name=LocalSend" "Name=localsend"
+        '';
+      })
       
       ## Unstable apps
+      discord           ## Messaging app
       unstable.qui               ## interface for qBittorrent
       unstable.dbeaver-bin       ## Database manager GUI
       unstable.ytmdesktop        ## YouTube Music Desktop App
       unstable.antigravity-ide   ## AI VSCode based IDE
-      unstable.yazi              ## CLI file manager
-      unstable.opencode          ## OpenSource Ai 
+      unstable.yazi              ## CLI file manager 
       unstable.ollama-vulkan     ## Local AI
+      ## Opencode for some doesn't always get the correct hash from NixPKGS so we manually add them here
+      ## Is this perfect GOD NO, Does it work... yes. so im sorry if your seeing this but this is only way i could think of.
+      (unstable.opencode.overrideAttrs (old: {
+        node_modules = old.node_modules.overrideAttrs (oldNM: {
+          outputHash = "sha256-6YbmA85jk5ag43cukmb+XNTEmxijyXZQ6SA8fFNa9Ks=";
+        });
+      }))
     ];
   };
 

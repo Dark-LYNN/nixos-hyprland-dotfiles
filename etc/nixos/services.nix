@@ -36,6 +36,8 @@
   ## Enabled Services
   ## ─────────────────────────────────────────────────────────────
   ## services.waydroid.enable = true;		## Enable Waydroid
+  services.clamav.daemon.enable = true;
+  services.clamav.updater.enable = true;
   services.davfs2.enable = true;
   services.displayManager.sddm.enable = true;   ## Enable displayManger SDDM
   services.udisks2.enable = true;  ## Allows the system to automatically manage and mount disks.

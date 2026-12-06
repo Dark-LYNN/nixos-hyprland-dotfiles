@@ -1,0 +1,62 @@
+{
+    "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+    "logo": {
+        "type": "auto",
+        "source": "/mnt/shared/Home/Pictures/Desktop/NeoFetch/1746184117100.png",
+        "width": 84,
+        "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+        }
+    },
+    "modules": [
+        { "type": "title", "keyWidth": 1 },
+        { "type": "separator", "string": "─", "outputColor": "#5a5a5a" },
+
+        { "type": "break" },
+        { "type": "custom", "keyWidth": 1, "outputColor": "cyan", "format": "───────── \uF233 SYSTEM ─────────" },
+        { "type": "os", "key": "OS" },
+        { "type": "kernel", "key": "Kernel" },
+        { "type": "uptime", "key": "Uptime" },
+        { "type": "packages", "key": "Packages" },
+        { "type": "shell", "key": "Shell" },
+        { "type": "terminal", "key": "Terminal" },
+        { "type": "terminalfont", "key": "Terminal Font" },
+        { "type": "locale", "key": "Locale" },
+        { "type": "break" },
+
+        { "type": "custom", "keyWidth": 1, "outputColor": "cyan", "format": "───────── \uF108 DISPLAY ─────────" },
+        { "type": "display", "key": "Resolution" },
+        { "type": "de", "key": "DE" },
+        { "type": "wm", "key": "WM" },
+        { "type": "wmtheme", "key": "WM Theme" },
+        { "type": "theme", "key": "Theme" },
+        { "type": "icons", "key": "Icons" },
+        { "type": "cursor", "key": "Cursor" },
+        { "type": "break" },
+
+        { "type": "custom", "keyWidth": 1, "outputColor": "cyan", "format": "──────── \uF2DB HARDWARE ─────────" },
+        { "type": "cpu", "key": "CPU" },
+        { "type": "gpu", "key": "GPU" },
+        { "type": "opengl", "key": "OpenGL" },
+        { "type": "vulkan", "key": "Vulkan" },
+        { "type": "memory", "key": "Memory" },
+        { "type": "break" },
+
+        { "type": "custom", "keyWidth": 1, "outputColor": "cyan", "format": "──────── \uF0A0 STORAGE ─────────" },
+        { "type": "command", "key": " ", "text": "/home/lynnux/.local/bin/ff-disks", "format": "{result}", "splitLines": true },
+        { "type": "break" },
+
+        { "type": "custom", "keyWidth": 1, "outputColor": "cyan", "format": "─────── \uF0AC NETWORK ───────" },
+        { "type": "localip", "key": "Local IP" },
+        { "type": "publicip", "key": "Public IP" },
+        { "type": "dns", "key": "DNS" },
+        { "type": "netio", "key": "Net I/O" },
+        { "type": "break" },
+
+        { "type": "separator", "string": "─", "outputColor": "#5a5a5a" },
+        { "type": "colors", "symbol": "circle" }
+    ]
+}

@@ -40,8 +40,10 @@ prepend_previewers = [
 
 [open]
 prepend_rules = [
+  # Shell scripts
+  { url = "*.sh", use = ["bash"] },
   # Folder
-  { url = "*/", use = ["edit", "open", "reveal"] },
+  { url = "*/", use = ["edit", "open", "reveal", "compress7z"] },
   # Text
   { mime = "text/*", use = ["edit", "reveal"] },
   # Image
@@ -59,6 +61,9 @@ prepend_rules = [
   { mime = "application/octet-stream", use = ["rpgmaker"] },
   { mime = "application/octet-stream", use = ["rpgmaker"] },
   { mime = "application/pdf", use = ["pdf"] },
+  # Torrent
+  { mime = "application/x-bittorrent", use = ["torrent", "reveal"] },
+  { url = "*.torrent", use = ["torrent", "reveal"] },
   { mime = "application/*", use = [ "execute" ] },
   { url = "*.exe", use = ["execute"] },
   # Fallback
@@ -89,6 +94,7 @@ reveal = [
   { run = 'open -R %s1', desc = "Reveal", for = "macos" },
   { run = 'explorer /select,%s1', orphan = true, desc = "Reveal", for = "windows" },
   { run = '''clear; exiftool %s1; echo "Press enter to exit"; read _''', block = true, desc = "Show EXIF", for = "unix" },
+  { run = 'xdragon -x -A %s --confirm', desc = "Open in Dragon-Drop"},
 ]
 
 extract = [
@@ -107,14 +113,26 @@ execute = [
   { run = '/home/lynnux/Games/Prefix/env.sh %s1', desc = "Run through proton.", block = true, for = "unix" }
 ]
 
+bash = [
+  { run = 'bash %s', desc = "Run with bash", block = true, for = "unix" },
+]
+
 pdf = [
   { run = 'zathura %s', desc = "View PDF" }
 ]
 
 rpgmaker = [
-  { run = 'bash /mnt/codes/Codes/@Github/@lynnux-useless-codes/Lynnux-useless-codes/Useless-Codes/Game/RPGMaker/RPGMVP_Decryption/decrypt.sh %s1', desc = "Unpack RPGMaker Archive" }
+  { run = 'bash /mnt/codes/Codes/@Github/@lynnux-useless-codes/Lynnux-useless-codes/Useless-Codes/Game/RPGMaker/RPGMVP_Decryption/decrypt.sh -o ./extract %s', desc = "Unpack RPGMaker Archive to ./extract", block = true }
 ]
 
 book = [
   { run = 'YACReader %s1', desc = "View as comic"}
+]
+
+torrent = [
+  { run = 'qbittorrent %s1', desc = "Open in qBittorrent", orphan = true, for = "unix" },
+]
+
+compress7z = [
+  { run = '~/.config/yazi/scripts/compress-7z.sh %s', desc = "Compress to .7z", block = true, for = "unix" },
 ]

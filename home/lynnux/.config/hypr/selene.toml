@@ -1,0 +1,7 @@
+# selene linter config for the Hyprland Lua config.
+# `hl` is a global injected by Hyprland's embedded interpreter before
+# evaluating the config — selene needs it declared in selene-hyprland.yml.
+# NOTE: std entries are NAMES (no "./", no ".yml") of files in this
+# directory, chained with "+". base in the yml is lua53 because this
+# selene build is missing its lua54 std file.
+std = "lua53+selene-hyprland"
